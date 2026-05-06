@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMITIÉ – Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;font-family:'Inter',-apple-system,sans-serif;background:#000;color:#fff;overscroll-behavior:none}
+    .app{max-width:420px;margin:0 auto;min-height:100dvh;background:#0a0a0a;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(255,0,40,.25)}
+
+    header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1a1a1a;background:#0a0a0a;position:sticky;top:0;z-index:10}
+    .back-btn{background:none;border:none;color:#888;cursor:pointer;padding:4px;display:flex;align-items:center;flex-shrink:0}
+    .back-btn svg{width:22px;height:22px}
+    header h1{font-size:18px;font-weight:700;flex:1}
+    .save-btn{background:linear-gradient(135deg,#ff1744,#ff5252);border:none;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:7px 16px;border-radius:20px;cursor:pointer;transition:opacity .2s}
+    .save-btn:active{opacity:.8}
+
+    .content{flex:1 1 auto;overflow-y:auto;padding:20px 16px 40px}
+
+    /* Section */
+    .sec-label{font-size:11px;font-weight:700;letter-spacing:1px;color:#555;text-transform:uppercase;margin:0 2px 8px}
+    .sec{background:#111;border-radius:16px;overflow:hidden;margin-bottom:24px}
+
+    /* Photo */
+    .photo-section{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 16px;margin-bottom:24px}
+    .photo-circle{width:100px;height:100px;border-radius:50%;border:3px solid #ff1744;position:relative;overflow:hidden;cursor:pointer;flex-shrink:0}
+    .photo-circle img{width:100%;height:100%;object-fit:cover;display:block}
+    .photo-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+    .photo-circle:hover .photo-overlay{opacity:1}
+    .photo-overlay svg{width:24px;height:24px;color:#fff}
+    .photo-hint{font-size:12px;color:#555}
+    input[type="file"]{display:none}
+
+    /* Input row */
+    .input-row{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-bottom:1px solid #181818}
+    .input-row:last-child{border-bottom:none}
+    .input-row label{font-size:11px;font-weight:700;letter-spacing:.8px;color:#666;text-transform:uppercase}
+    .input-row input,.input-row textarea,.input-row select{background:none;border:none;color:#fff;font-family:inherit;font-size:15px;outline:none;width:100%;appearance:none}
+    .input-row textarea{resize:none;height:64px;line-height:1.5}
+    .input-row input::placeholder,.input-row textarea::placeholder{color:#333}
+    .input-row select option{background:#111}
+
+    /* Location row (read-only) */
+    .loc-row{display:flex;align-items:center;gap:14px;padding:14px 16px}
+    .loc-icon{width:36px;height:36px;border-radius:10px;background:rgba(33,150,243,.12);color:#64b5f6;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .loc-icon svg{width:18px;height:18px}
+    .loc-info{flex:1}
+    .loc-name{font-size:15px;font-weight:500;color:#ccc}
+    .loc-sub{font-size:12px;color:#555;margin-top:2px}
+    .loc-badge{font-size:11px;font-weight:700;background:rgba(33,150,243,.15);color:#64b5f6;border:1px solid rgba(33,150,243,.25);border-radius:20px;padding:3px 10px;white-space:nowrap;flex-shrink:0}
+
+    /* Interests */
+    .interests-wrap{padding:14px 16px}
+    .chip-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{background:#1a1a1a;border:1.5px solid #222;border-radius:20px;color:#777;font-family:inherit;font-size:13px;font-weight:600;padding:7px 14px;cursor:pointer;transition:all .2s}
+    .chip.sel{border-color:#ff1744;color:#ff5252;background:rgba(255,23,68,.08)}
+    .chips-label{font-size:11px;font-weight:700;letter-spacing:.8px;color:#666;text-transform:uppercase}
+    .chips-count{font-size:12px;color:#555;margin-top:4px}
+
+    /* Password */
+    .pw-row{position:relative}
+    .pw-toggle{position:absolute;right:16px;bottom:14px;background:none;border:none;color:#555;cursor:pointer;padding:0;display:flex}
+    .pw-toggle svg{width:18px;height:18px}
+
+    /* Notification toggles */
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #181818}
+    .toggle-row:last-child{border-bottom:none}
+    .toggle-row span{font-size:15px;color:#ccc;font-weight:500}
+    .toggle{position:relative;width:44px;height:26px;flex-shrink:0}
+    .toggle input{opacity:0;width:0;height:0;position:absolute}
+    .slider{position:absolute;inset:0;background:#1e1e1e;border-radius:13px;cursor:pointer;transition:background .25s}
+    .slider::before{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#555;left:3px;top:3px;transition:transform .25s,background .25s}
+    .toggle input:checked+.slider{background:rgba(255,23,68,.25)}
+    .toggle input:checked+.slider::before{transform:translateX(18px);background:#ff1744}
+
+    /* Danger zone */
+    .danger-btn{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(255,23,68,.2);background:rgba(255,23,68,.06);color:#ff5252;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s;margin-bottom:10px}
+    .danger-btn:hover{background:rgba(255,23,68,.12)}
+
+    /* Toast */
+    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:30px;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="back-btn" onclick="history.back()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <img src="https://i.supaimg.com/9c071b4e-8fce-4cc8-8cbb-4938f2f2c851/6a94cc2f-276c-4d33-a9d6-223991b92a74.png"
+      alt="AMITIÉ" style="height:36px;width:auto;">
+    <h1>Settings</h1>
+    <button class="save-btn" id="save-btn">Save</button>
+  </header>
+
+  <div class="content">
+
+    <!-- Profile Photo -->
+    <div class="photo-section">
+      <div class="photo-circle" onclick="document.getElementById('photo-file').click()">
+        <img id="photo-img" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=300&q=80" alt="Profile">
+        <div class="photo-overlay">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+      </div>
+      <div class="photo-hint">Tap to change photo</div>
+      <input type="file" id="photo-file" accept="image/*">
+    </div>
+
+    <!-- Profile Info -->
+    <div class="sec-label">Profile</div>
+    <div class="sec">
+      <div class="input-row">
+        <label>First Name</label>
+        <input type="text" id="inp-name" value="Alex" placeholder="Your name">
+      </div>
+      <div class="input-row">
+        <label>Age</label>
+        <input type="text" id="inp-age" value="28" placeholder="Age" inputmode="numeric" maxlength="2">
+      </div>
+      <div class="input-row">
+        <label>Job / Occupation</label>
+        <input type="text" id="inp-job" value="Software Engineer" placeholder="What do you do?">
+      </div>
+      <div class="input-row">
+        <label>Bio</label>
+        <textarea id="inp-bio" placeholder="Tell others about yourself…">Coffee, code and weekend adventures.</textarea>
+      </div>
+      <div class="input-row">
+        <label>Gender</label>
+        <select id="inp-gender">
+          <option value="man">Man</option>
+          <option value="woman">Woman</option>
+          <option value="nonbinary">Non-binary</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="input-row">
+        <label>Looking for</label>
+        <select id="inp-looking">
+          <option value="women">Women</option>
+          <option value="men">Men</option>
+          <option value="everyone">Everyone</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Interests -->
+    <div class="sec-label">Interests</div>
+    <div class="sec">
+      <div class="interests-wrap">
+        <div class="chips-label">Pick up to 5</div>
+        <div class="chips-count" id="chips-count">2 selected</div>
+        <div class="chip-grid" id="chip-grid">
+          <button class="chip sel" data-i="Travel">✈️ Travel</button>
+          <button class="chip" data-i="Foodie">🍜 Foodie</button>
+          <button class="chip sel" data-i="Music">🎵 Music</button>
+          <button class="chip" data-i="Fitness">💪 Fitness</button>
+          <button class="chip" data-i="Art">🎨 Art</button>
+          <button class="chip" data-i="Movies">🎬 Movies</button>
+          <button class="chip" data-i="Books">📚 Books</button>
+          <button class="chip" data-i="Gaming">🎮 Gaming</button>
+          <button class="chip" data-i="Yoga">🧘 Yoga</button>
+          <button class="chip" data-i="Dogs">🐶 Dogs</button>
+          <button class="chip" data-i="Cats">🐱 Cats</button>
+          <button class="chip" data-i="Hiking">🥾 Hiking</button>
+          <button class="chip" data-i="Coffee">☕ Coffee</button>
+          <button class="chip" data-i="Photography">📷 Photography</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location (read-only / auto GPS) -->
+    <div class="sec-label">Location</div>
+    <div class="sec">
+      <div class="loc-row">
+        <div class="loc-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <div class="loc-info">
+          <div class="loc-name" id="loc-name">Detecting…</div>
+          <div class="loc-sub">Live GPS · Togo only · Cannot be changed</div>
+        </div>
+        <div class="loc-badge" id="loc-badge">🇹🇬 Togo</div>
+      </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="sec-label">Security</div>
+    <div class="sec">
+      <div class="input-row">
+        <label>Current Password</label>
+        <input type="password" id="inp-pw-old" placeholder="••••••••">
+      </div>
+      <div class="input-row pw-row">
+        <label>New Password</label>
+        <input type="password" id="inp-pw-new" placeholder="Min. 8 characters">
+        <button class="pw-toggle" id="pw-toggle" type="button">
+          <svg id="eye-ico" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+        </button>
+      </div>
+      <div class="input-row">
+        <label>Confirm New Password</label>
+        <input type="password" id="inp-pw-conf" placeholder="Repeat new password">
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="sec-label">Notifications</div>
+    <div class="sec">
+      <div class="toggle-row">
+        <span>New Matches</span>
+        <label class="toggle"><input type="checkbox" checked><div class="slider"></div></label>
+      </div>
+      <div class="toggle-row">
+        <span>Messages</span>
+        <label class="toggle"><input type="checkbox" checked><div class="slider"></div></label>
+      </div>
+      <div class="toggle-row">
+        <span>Message Requests</span>
+        <label class="toggle"><input type="checkbox" checked><div class="slider"></div></label>
+      </div>
+      <div class="toggle-row">
+        <span>Show me on AMITIÉ</span>
+        <label class="toggle"><input type="checkbox" checked id="tog-visible"><div class="slider"></div></label>
+      </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="sec-label">Account</div>
+    <button class="danger-btn" onclick="if(confirm('Delete your account? This cannot be undone.')) alert('Account deleted.')">
+      🗑️ Delete Account
+    </button>
+    <button class="danger-btn" style="color:#888;border-color:#222;background:#111" onclick="if(confirm('Sign out?')) location.href='login.html'">
+      🚪 Sign Out
+    </button>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">Changes saved ✓</div>
+
+<script>
+  // Photo upload
+  document.getElementById('photo-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { document.getElementById('photo-img').src = ev.target.result; };
+    reader.readAsDataURL(file);
+  });
+
+  // Interests
+  const chipsCountEl = document.getElementById('chips-count');
+  function updateChipCount() {
+    const n = document.querySelectorAll('.chip.sel').length;
+    chipsCountEl.textContent = n + ' selected';
+  }
+  document.querySelectorAll('.chip').forEach(b => {
+    b.addEventListener('click', () => {
+      if (b.classList.contains('sel')) {
+        b.classList.remove('sel');
+      } else {
+        if (document.querySelectorAll('.chip.sel').length >= 5) return showToast('Max 5 interests');
+        b.classList.add('sel');
+      }
+      updateChipCount();
+    });
+  });
+
+  // Password toggle
+  document.getElementById('pw-toggle').addEventListener('click', () => {
+    const inp = document.getElementById('inp-pw-new');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+
+  // Save
+  document.getElementById('save-btn').addEventListener('click', () => {
+    const name = document.getElementById('inp-name').value.trim();
+    const age  = document.getElementById('inp-age').value.trim();
+    if (!name) return showToast('Name cannot be empty');
+    if (!age || isNaN(age) || +age < 18) return showToast('Enter a valid age (18+)');
+
+    // Password change validation
+    const pwOld  = document.getElementById('inp-pw-old').value;
+    const pwNew  = document.getElementById('inp-pw-new').value;
+    const pwConf = document.getElementById('inp-pw-conf').value;
+    if (pwNew || pwConf || pwOld) {
+      if (!pwOld) return showToast('Enter your current password');
+      if (pwNew.length < 8) return showToast('New password must be 8+ characters');
+      if (pwNew !== pwConf) return showToast('Passwords do not match');
+    }
+
+    showToast('Changes saved ✓');
+    // → persist to Firebase here
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Live GPS location (Togo only)
+  const locName = document.getElementById('loc-name');
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude, longitude } = pos.coords;
+      // Togo bounding box: lat 6–11, lng 0–2
+      if (latitude >= 6 && latitude <= 11 && longitude >= 0 && longitude <= 2) {
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`)
+          .then(r => r.json())
+          .then(d => {
+            const a = d.address;
+            // Build "Region, City, Togo" — e.g. "Maritime, Lomé, Togo"
+            const region = a.state || a.region || a.county || '';
+            const city   = a.city || a.town || a.village || 'Lomé';
+            const parts  = [region, city, 'Togo'].filter(Boolean);
+            locName.textContent = parts.join(', ');
+          })
+          .catch(() => { locName.textContent = 'Maritime, Lomé, Togo'; });
+      } else {
+        locName.textContent = 'Outside Togo';
+        document.getElementById('loc-badge').textContent = '⚠️ Out of area';
+        document.getElementById('loc-badge').style.color = '#ff5252';
+        document.getElementById('loc-badge').style.borderColor = 'rgba(255,23,68,.3)';
+        document.getElementById('loc-badge').style.background = 'rgba(255,23,68,.08)';
+      }
+    }, () => { locName.textContent = 'Maritime, Lomé, Togo'; });
+  } else {
+    locName.textContent = 'Maritime, Lomé, Togo';
+  }
+</script>
+</body>
+</html>

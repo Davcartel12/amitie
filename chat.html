@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMITIÉ – Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;font-family:'Inter',-apple-system,sans-serif;background:#000;color:#fff;overscroll-behavior:none}
+    .app{max-width:420px;margin:0 auto;height:100dvh;max-height:100dvh;background:#0a0a0a;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(255,0,40,.25);overflow:hidden}
+
+    /* Header */
+    .chat-header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #1a1a1a;background:#0a0a0a;flex:0 0 auto;z-index:5}
+    .back-btn{background:none;border:none;color:#888;cursor:pointer;padding:4px;display:flex;align-items:center;flex-shrink:0}
+    .back-btn svg{width:22px;height:22px}
+    .header-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #ff1744;flex-shrink:0}
+    .header-info{flex:1;min-width:0}
+    .header-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+    .header-status{font-size:12px;color:#4caf50;margin-top:1px}
+    .header-status.offline{color:#555}
+    .header-actions{display:flex;gap:4px;flex-shrink:0}
+    .icon-btn{background:none;border:none;color:#666;cursor:pointer;padding:8px;border-radius:10px;display:flex;align-items:center;transition:background .2s,color .2s}
+    .icon-btn:hover{background:#1a1a1a;color:#fff}
+    .icon-btn svg{width:20px;height:20px}
+
+    .verified{width:14px;height:14px;display:inline-block;flex-shrink:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2320D5EC' d='M12 0c1.39 0 2.65.63 3.48 1.62.5-.2 1.04-.31 1.61-.31 2.43 0 4.41 1.98 4.41 4.41 0 .57-.11 1.11-.31 1.61C22.18 8.16 22.81 9.42 22.81 10.81s-.63 2.65-1.62 3.48c.2.5.31 1.04.31 1.61 0 2.43-1.98 4.41-4.41 4.41-.57 0-1.11-.11-1.61-.31C14.65 21 13.39 21.62 12 21.62s-2.65-.62-3.48-1.62c-.5.2-1.04.31-1.61.31-2.43 0-4.41-1.98-4.41-4.41 0-.57.11-1.11.31-1.61C1.82 13.46 1.19 12.2 1.19 10.81s.63-2.65 1.62-3.48c-.2-.5-.31-1.04-.31-1.61 0-2.43 1.98-4.41 4.41-4.41.57 0 1.11.11 1.61.31C9.35.62 10.61 0 12 0z'/><path fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M7.5 11.5l3 3 6-6'/></svg>");background-size:contain;background-repeat:no-repeat;background-position:center}
+
+    /* Messages area */
+    .messages{flex:1 1 auto;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+    .messages::-webkit-scrollbar{width:0}
+
+    /* Date divider */
+    .date-divider{text-align:center;font-size:11px;color:#444;margin:6px 0;letter-spacing:.5px}
+
+    /* Bubble */
+    .bubble-row{display:flex;gap:8px;align-items:flex-end}
+    .bubble-row.me{flex-direction:row-reverse}
+    .bubble-ava{width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0}
+    .bubble{max-width:72%;padding:10px 13px;border-radius:18px;font-size:14px;line-height:1.45;position:relative;word-break:break-word}
+    .bubble-row.them .bubble{background:#1a1a1a;color:#f0f0f0;border-bottom-left-radius:4px}
+    .bubble-row.me .bubble{background:linear-gradient(135deg,#ff1744,#ff5252);color:#fff;border-bottom-right-radius:4px}
+    .bubble-time{font-size:10px;opacity:.55;margin-top:4px;display:block;text-align:right}
+    .bubble-row.them .bubble-time{text-align:left}
+
+    /* Typing indicator */
+    .typing{display:flex;align-items:center;gap:5px;padding:10px 13px;background:#1a1a1a;border-radius:18px;border-bottom-left-radius:4px;width:58px}
+    .typing span{width:7px;height:7px;border-radius:50%;background:#555;animation:bounce .9s infinite}
+    .typing span:nth-child(2){animation-delay:.15s}
+    .typing span:nth-child(3){animation-delay:.3s}
+    @keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+
+    /* Match banner */
+    .match-banner{margin:4px 0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px}
+    .match-banner-inner{background:rgba(255,23,68,.08);border:1px solid rgba(255,23,68,.2);border-radius:14px;padding:14px 20px;text-align:center;width:100%}
+    .match-banner-title{font-size:18px;font-weight:800;background:linear-gradient(135deg,#ff1744,#ff5252);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .match-banner-sub{font-size:12px;color:#666;margin-top:4px}
+
+    /* Input bar */
+    .input-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px 14px;border-top:1px solid #1a1a1a;background:#0a0a0a}
+    .media-btn{background:none;border:none;color:#555;cursor:pointer;padding:6px;border-radius:10px;display:flex;align-items:center;transition:color .2s}
+    .media-btn:hover{color:#fff}
+    .media-btn svg{width:22px;height:22px}
+    .msg-input-wrap{flex:1;background:#111;border:1.5px solid #1e1e1e;border-radius:24px;display:flex;align-items:center;padding:0 14px;transition:border-color .2s}
+    .msg-input-wrap:focus-within{border-color:#ff1744}
+    .msg-input{flex:1;background:none;border:none;color:#fff;font-family:inherit;font-size:14px;padding:10px 0;outline:none;resize:none;height:40px;max-height:100px}
+    .msg-input::placeholder{color:#444}
+    .send-btn{background:linear-gradient(135deg,#ff1744,#ff5252);border:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 14px rgba(255,23,68,.4);transition:transform .15s,opacity .15s}
+    .send-btn:hover{transform:scale(1.08)}
+    .send-btn:active{transform:scale(.92)}
+    .send-btn svg{width:18px;height:18px;color:#fff;margin-left:2px}
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="chat-header">
+    <button class="back-btn" onclick="history.back()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <img class="header-ava" id="header-ava" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80" alt="Sophia">
+    <div class="header-info">
+      <div class="header-name" id="header-name">Sophia <span class="verified"></span></div>
+      <div class="header-status" id="header-status">Online now</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" title="Video call">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.361a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+      </button>
+      <button class="icon-btn" title="More">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages" id="messages">
+    <div class="match-banner">
+      <div class="match-banner-inner">
+        <div class="match-banner-title">🎉 It's a Match!</div>
+        <div class="match-banner-sub">You and Sophia liked each other. Say hi!</div>
+      </div>
+    </div>
+    <div class="date-divider">Today</div>
+    <div class="bubble-row them">
+      <img class="bubble-ava" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="">
+      <div class="bubble">Hey! Happy we matched 😊<span class="bubble-time">10:14 AM</span></div>
+    </div>
+    <div class="bubble-row me">
+      <div class="bubble">Same! Your photography work looks amazing.<span class="bubble-time">10:16 AM</span></div>
+    </div>
+    <div class="bubble-row them">
+      <img class="bubble-ava" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="">
+      <div class="bubble">Thank you ☺️ Are you into photography too?<span class="bubble-time">10:17 AM</span></div>
+    </div>
+    <div class="bubble-row me">
+      <div class="bubble">I love it but I'm more of a point-and-shoot guy 📸<span class="bubble-time">10:18 AM</span></div>
+    </div>
+    <div class="bubble-row them" id="typing-row" style="display:none">
+      <img class="bubble-ava" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt="">
+      <div class="typing"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-bar">
+    <button class="media-btn" title="Add photo">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    </button>
+    <div class="msg-input-wrap">
+      <textarea class="msg-input" id="msg-input" placeholder="Type a message…" rows="1"></textarea>
+    </div>
+    <button class="send-btn" id="send-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const input = document.getElementById('msg-input');
+  const sendBtn = document.getElementById('send-btn');
+  const messagesEl = document.getElementById('messages');
+  const typingRow = document.getElementById('typing-row');
+
+  // Auto-resize textarea
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 100) + 'px';
+  });
+
+  // Pre-load from URL params
+  const params = new URLSearchParams(location.search);
+  if (params.get('name')) document.getElementById('header-name').childNodes[0].textContent = params.get('name') + ' ';
+  if (params.get('img')) document.getElementById('header-ava').src = params.get('img');
+
+  const myAva = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=80&q=80';
+  const themAva = document.querySelector('.header-ava').src;
+
+  function now() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function addBubble(text, isMe) {
+    const row = document.createElement('div');
+    row.className = 'bubble-row ' + (isMe ? 'me' : 'them');
+    if (!isMe) {
+      const ava = document.createElement('img');
+      ava.className = 'bubble-ava';
+      ava.src = themAva;
+      row.appendChild(ava);
+    }
+    const bub = document.createElement('div');
+    bub.className = 'bubble';
+    bub.innerHTML = text + `<span class="bubble-time">${now()}</span>`;
+    row.appendChild(bub);
+    messagesEl.insertBefore(row, typingRow);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  const autoReplies = [
+    "That's so cool! 😊",
+    "Haha yes! Tell me more 😄",
+    "I totally agree with that!",
+    "No way, same! We have so much in common 🙌",
+    "Aww that's sweet ☺️",
+    "We should meet up sometime!",
+    "You seem really interesting 🔥"
+  ];
+  let replyIdx = 0;
+
+  function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    addBubble(text, true);
+    input.value = '';
+    input.style.height = 'auto';
+
+    // Show typing
+    setTimeout(() => {
+      typingRow.style.display = 'flex';
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }, 600);
+
+    // Auto-reply
+    setTimeout(() => {
+      typingRow.style.display = 'none';
+      addBubble(autoReplies[replyIdx % autoReplies.length], false);
+      replyIdx++;
+    }, 2000);
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+</script>
+</body>
+</html>

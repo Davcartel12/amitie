@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMITIÉ – Message Requests</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;font-family:'Inter',-apple-system,sans-serif;background:#000;color:#fff;overscroll-behavior:none}
+    .app{max-width:420px;margin:0 auto;min-height:100dvh;background:#0a0a0a;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(255,0,40,.25)}
+
+    header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1a1a1a;background:#0a0a0a;position:sticky;top:0;z-index:5;flex:0 0 auto}
+    .back-btn{background:none;border:none;color:#888;cursor:pointer;padding:4px;display:flex;align-items:center;flex-shrink:0}
+    .back-btn svg{width:22px;height:22px}
+    header h1{font-size:18px;font-weight:700;flex:1}
+    .req-total{font-size:12px;font-weight:700;background:#ff1744;color:#fff;border-radius:20px;padding:3px 10px}
+
+    .content{flex:1 1 auto;overflow-y:auto;padding:16px}
+
+    .verified{width:14px;height:14px;display:inline-block;flex-shrink:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2320D5EC' d='M12 0c1.39 0 2.65.63 3.48 1.62.5-.2 1.04-.31 1.61-.31 2.43 0 4.41 1.98 4.41 4.41 0 .57-.11 1.11-.31 1.61C22.18 8.16 22.81 9.42 22.81 10.81s-.63 2.65-1.62 3.48c.2.5.31 1.04.31 1.61 0 2.43-1.98 4.41-4.41 4.41-.57 0-1.11-.11-1.61-.31C14.65 21 13.39 21.62 12 21.62s-2.65-.62-3.48-1.62c-.5.2-1.04.31-1.61.31-2.43 0-4.41-1.98-4.41-4.41 0-.57.11-1.11.31-1.61C1.82 13.46 1.19 12.2 1.19 10.81s.63-2.65 1.62-3.48c-.2-.5-.31-1.04-.31-1.61 0-2.43 1.98-4.41 4.41-4.41.57 0 1.11.11 1.61.31C9.35.62 10.61 0 12 0z'/><path fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M7.5 11.5l3 3 6-6'/></svg>");background-size:contain;background-repeat:no-repeat;background-position:center}
+
+    .req-card{background:#111;border:1px solid #1e1e1e;border-radius:18px;padding:16px;margin-bottom:12px;transition:opacity .35s,transform .35s}
+    .req-top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+    .req-ava{width:54px;height:54px;border-radius:50%;background-size:cover;background-position:center;flex-shrink:0;border:2px solid #ff1744}
+    .req-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+    .req-meta{font-size:12px;color:#555;margin-top:3px}
+    .req-preview{font-size:14px;color:#999;line-height:1.55;background:rgba(255,255,255,.03);border-left:2px solid #2a2a2a;padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:14px;font-style:italic}
+    .req-actions{display:flex;gap:10px}
+    .req-btn{flex:1;padding:12px;border-radius:24px;border:none;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
+    .req-btn:active{transform:scale(.95)}
+    .req-btn.approve{background:linear-gradient(135deg,#ff1744,#ff5252);color:#fff;box-shadow:0 4px 16px rgba(255,23,68,.35)}
+    .req-btn.ignore{background:#1a1a1a;color:#666;border:1px solid #2a2a2a}
+    .req-btn.ignore:hover{color:#bbb}
+
+    .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:60px 20px;color:#444;text-align:center}
+    .empty svg{width:48px;height:48px;opacity:.4}
+    .empty p{font-size:14px;line-height:1.5}
+
+    /* Toast */
+    .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(16px);background:#222;color:#fff;font-size:13px;font-weight:600;padding:10px 20px;border-radius:30px;opacity:0;transition:all .3s;pointer-events:none;z-index:99;white-space:nowrap}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="back-btn" onclick="history.back()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+    <img src="https://i.supaimg.com/9c071b4e-8fce-4cc8-8cbb-4938f2f2c851/6a94cc2f-276c-4d33-a9d6-223991b92a74.png" alt="AMITIÉ" style="height:32px;width:auto;">
+    <h1>Message Requests</h1>
+    <span class="req-total" id="req-total" style="display:none">0</span>
+  </header>
+
+  <div class="content" id="content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let requests = [];
+  try {
+    requests = JSON.parse(sessionStorage.getItem('amitie_requests') || '[]');
+  } catch(e) { requests = []; }
+
+  function timeAgo(ts) {
+    const s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'Just now';
+    const m = Math.floor(s / 60);
+    if (m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + 'h ago';
+    return Math.floor(h / 24) + 'd ago';
+  }
+
+  function render() {
+    const content = document.getElementById('content');
+    const totalEl = document.getElementById('req-total');
+
+    if (requests.length === 0) {
+      totalEl.style.display = 'none';
+      content.innerHTML = `
+        <div class="empty">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+          </svg>
+          <p>No message requests yet.<br>When someone sends you a request it'll appear here.</p>
+        </div>`;
+      return;
+    }
+
+    totalEl.style.display = 'inline-block';
+    totalEl.textContent = requests.length;
+
+    content.innerHTML = requests.map((r, idx) => `
+      <div class="req-card" id="rc-${idx}">
+        <div class="req-top">
+          <div class="req-ava" style="background-image:url('${r.img}')"></div>
+          <div>
+            <div class="req-name">${r.name}${r.verified ? ' <span class="verified"></span>' : ''}</div>
+            <div class="req-meta">${r.job} &middot; ${r.dist} &middot; ${timeAgo(r.ts)}</div>
+          </div>
+        </div>
+        <div class="req-preview">&ldquo;${r.message || 'Hey! I\'d love to chat with you \uD83D\uDC4B'}&rdquo;</div>
+        <div class="req-actions">
+          <button class="req-btn approve" onclick="approve(${idx})">✓ Accept</button>
+          <button class="req-btn ignore" onclick="ignore(${idx})">✕ Ignore</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function approve(idx) {
+    const card = document.getElementById('rc-' + idx);
+    const r = requests[idx];
+    if (card) { card.style.opacity = '0'; card.style.transform = 'scale(.96)'; }
+    setTimeout(() => {
+      requests.splice(idx, 1);
+      sessionStorage.setItem('amitie_requests', JSON.stringify(requests));
+      showToast(`✓ Accepted — say hi to ${r.name}!`);
+      render();
+      // Small delay then go to chat
+      setTimeout(() => {
+        location.href = `chat.html?name=${encodeURIComponent(r.name)}&img=${encodeURIComponent(r.img)}`;
+      }, 900);
+    }, 350);
+  }
+
+  function ignore(idx) {
+    const card = document.getElementById('rc-' + idx);
+    if (card) { card.style.opacity = '0'; card.style.transform = 'translateX(60px)'; }
+    setTimeout(() => {
+      requests.splice(idx, 1);
+      sessionStorage.setItem('amitie_requests', JSON.stringify(requests));
+      showToast('Request removed');
+      render();
+    }, 350);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  render();
+</script>
+</body>
+</html>
